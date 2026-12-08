@@ -764,6 +764,34 @@
     .tl-service .sdot { margin-right: 6px; vertical-align: 1px; }
     .backup-banner { font-size: 0.8rem; padding: 8px 12px; gap: 8px; }
     .backup-banner .btn { padding: 5px 10px; font-size: 0.76rem; }
+
+    /* ===== Copia en la nube ===== */
+    .header-actions { display: flex; }
+    .header-actions .icon-btn[data-tab] { display: none; }
+    .cloud-ind { position: relative; }
+    .cloud-ind i { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #4f0d2a; background: #c9b3ba; }
+    .cloud-ind[data-state="ok"] i { background: #7fd3a1; }
+    .cloud-ind[data-state="busy"] i { background: #e8cb96; animation: cloudPulse 1s ease-in-out infinite; }
+    .cloud-ind[data-state="wait"] i { background: #f0b45b; }
+    .cloud-ind[data-state="err"] i, .cloud-ind[data-state="off"] i { background: #ff8f80; }
+    @keyframes cloudPulse { 50% { opacity: 0.35; } }
+    .cloud-hero { width: 76px; height: 76px; margin: 4px auto 14px; border-radius: 50%; background: linear-gradient(145deg, #fbf3e3, #ead7b5); color: #6b2a43; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(107, 42, 67, 0.15); }
+    .cloud-hero .ico { width: 38px; height: 38px; }
+    .cloud-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f6efe9; border-radius: 14px; padding: 5px; margin-bottom: 14px; }
+    .cloud-tab { border: none; background: transparent; padding: 10px; border-radius: 10px; font-family: inherit; font-weight: 500; color: #7a6a70; cursor: pointer; font-size: 0.9rem; }
+    .cloud-tab.active { background: #fff; color: #6b2a43; box-shadow: 0 3px 10px rgba(74, 35, 52, 0.1); }
+    .cloud-card { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #fdf3f1; border: 1px solid #f0d6d2; }
+    .cloud-card.on { background: #f2f8f3; border-color: #cfe6d6; }
+    .cloud-card p { font-size: 0.85rem; color: #7a6a70; margin-top: 2px; }
+    .cloud-card strong { color: #4a2334; font-family: 'Lora', Georgia, serif; font-size: 1.02rem; }
+    .cloud-ic { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #6b2a43; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid #efe4d2; }
+    .cloud-ic .ico { width: 24px; height: 24px; }
+    .cloud-card.on .cloud-ic { color: #2f7a4f; }
+    .alert-ok { background: #eef8f1; color: #23683f; border: 1px solid #cfe6d6; }
+    .cloud-banner { background: #fdf0ee; color: #6b2a43; border-color: #f0d0cb; }
+    @media (max-width: 880px) {
+      .header-actions .icon-btn[data-tab] { display: inline-flex; }
+    }
     @media (max-width: 380px) {
       .strip-arrow { width: 16px; }
       .tl-card { grid-template-columns: 60px 1fr auto; gap: 10px; }
@@ -782,6 +810,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="icon-btn cloud-ind" id="cloudInd" onclick="goCloud()" style="display:none;" data-state="off" title="Copia en la nube"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4.25 4.25 0 0 1 0 8.5z"/><path d="M9.5 13.5l2 2 3.5-3.5"/></svg><i></i></button>
       <button class="icon-btn" data-tab="services" onclick="switchTab('services')" title="Servicios"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></button>
       <button class="icon-btn" data-tab="settings" onclick="switchTab('settings')" title="Ajustes"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
@@ -1031,6 +1060,7 @@
   <section id="tab-settings" class="section">
     <div class="card" style="max-width: 680px; margin: 0 auto;">
       <h2>Ajustes de tu agenda</h2>
+      <div class="settings-block" id="cloudBlock" style="display:none;"></div>
       <form onsubmit="saveSettings(event)">
         <div class="settings-block">
           <h3>Tu estudio</h3>
@@ -1169,7 +1199,7 @@
       </div>
 
       <div class="settings-block">
-        <h3>Copia de seguridad</h3>
+        <h3>Copia manual en un archivo</h3>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
           Tus turnos, clientas y notas se guardan solo en este celular o computadora. Descargá una copia cada semana para no perder nada si cambiás de equipo.
         </p>
@@ -1196,7 +1226,7 @@
       <div class="hero-img"><img src="hero.jpg" alt="" onerror="this.parentNode.remove()" /></div>
       <div class="install-icon"><img src="icon-192.png" alt="" /></div>
       <h2 class="center">Instalá tu agenda en el celular</h2>
-      <p class="ob-sub center">Así la abrís desde un ícono, como cualquier app, y tus turnos quedan guardados en tu teléfono.</p>
+      <p class="ob-sub center">Así la abrís desde un ícono, como cualquier app, y tus turnos quedan guardados en tu teléfono y protegidos en la nube.</p>
       <div id="installArea"></div>
       <div class="center" style="margin-top:10px;">
         <button type="button" class="btn-link" id="installSkipBtn" onclick="skipInstall()">Seguir en el navegador por ahora</button>
@@ -1354,6 +1384,7 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (typeof scheduleCloudSave === 'function') scheduleCloudSave();
     } catch {
       showToast('No se pudo guardar. Revisá el espacio libre del celular.');
     }
@@ -2156,7 +2187,10 @@
     $('monthBanner').innerHTML = mb;
 
     let bb = '';
-    if (state.appointments.length >= 3) {
+    if (Cloud.enabled && !Cloud.user && state.appointments.length >= 1) {
+      bb = `<div class="backup-banner cloud-banner"><span><strong>Tu agenda todavía no está protegida.</strong> Si perdés o te roban el celular, perdés todos tus turnos y clientas.</span>
+        <button class="btn btn-sm btn-secondary" onclick="goCloud()">Protegerla en la nube</button></div>`;
+    } else if (!Cloud.user && state.appointments.length >= 3) {
       const days = S().lastBackup ? diffDays(today, S().lastBackup) : null;
       if (days === null || days >= 7) {
         bb = `<div class="backup-banner"><span>${days === null ? 'Todavía no guardaste una copia de tus turnos.' : `Hace ${days} días que no guardás una copia de tus turnos.`} Si se te pierde o cambia el celular, la necesitás.</span>
@@ -2691,6 +2725,7 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
      AJUSTES
      ========================================================= */
   function loadSettingsForm() {
+    renderCloudBlock(true);
     $('cfgStudioName').value = S().studioName || '';
     $('cfgCountry').innerHTML = countryOptionsHtml();
     $('cfgCurrency').innerHTML = currencyOptionsHtml();
@@ -2950,7 +2985,8 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
   /* =========================================================
      CUESTIONARIO INICIAL
      ========================================================= */
-  const OB_STEPS = ['welcome', 'country', 'hours', 'holidays', 'services', 'extras', 'done'];
+  const BASE_STEPS = ['welcome', 'country', 'hours', 'holidays', 'services', 'extras', 'done'];
+  let OB_STEPS = BASE_STEPS.slice();
   let ob = null;
   let obStep = 0;
 
@@ -2959,9 +2995,11 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
       settings: structuredClone(S()),
       services: structuredClone(state.services).map(s => ({ ...s, on: true }))
     };
+    OB_STEPS = (Cloud.enabled && !Cloud.user ? ['cloud'] : []).concat(BASE_STEPS);
     obStep = 0;
     $('obOverlay').classList.add('show');
     renderOb();
+    cloudInit();
   }
 
   function obAlert(msg) {
@@ -2978,6 +3016,14 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
     $('obStepLbl').textContent = step === 'done' ? '¡Terminamos!' : `Paso ${obStep + 1} de ${OB_STEPS.length - 1}`;
     const st = ob.settings;
     let html = '';
+
+    if (step === 'cloud') {
+      html = `<div class="cloud-hero">${CLOUD_ICON}</div>
+        <h2 class="center">Tu agenda, protegida en la nube</h2>
+        <p class="ob-sub center">Creá tu cuenta en 30 segundos. Si te roban el celular, se te rompe o lo cambiás, recuperás todos tus turnos y clientas entrando con tu mail.</p>
+        <div id="obCloudWrap">${cloudFormHtml('ob')}</div>
+        <p class="hint center" style="margin-top:12px;">Tus datos se guardan de forma segura en la nube de Google (Firebase). Cada cuenta solo puede ver su propia agenda.</p>`;
+    }
 
     if (step === 'welcome') {
       html = `<div class="hero-img"><img src="hero.jpg" alt="" onerror="this.parentNode.remove()" /></div>
@@ -3066,6 +3112,7 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
           <li><span>Días de atención</span><span>${escapeHtml(days)}</span></li>
           <li><span>Feriados</span><span>${hol ? hol.length + ' cargados' : 'Los marcás a mano'}</span></li>
           <li><span>Servicios</span><span>${ob.services.filter(s => s.on).length}</span></li>
+          ${Cloud.enabled ? `<li><span>Copia en la nube</span><span>${Cloud.user ? 'Activada' : 'Pendiente (activala en Ajustes)'}</span></li>` : ''}
         </ul>
         <div class="info-box" style="margin-top:16px;"><strong>Para empezar:</strong> tocá un horario libre, cargá a tu clienta y guardá. En <strong>Asistente IA</strong> tenés ideas de diseños y textos para llenar tu agenda.</div>`;
     }
@@ -3076,6 +3123,8 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
     let actions = '';
     if (step === 'done') {
       actions = `<button class="btn btn-primary btn-big" onclick="finishOnboarding()">Empezar a usar mi agenda</button>`;
+    } else if (step === 'cloud') {
+      actions = `<button class="btn-link" style="margin:0 auto;" onclick="obSkipCloud()">Prefiero hacerlo después</button>`;
     } else {
       actions = (obStep > 0 ? `<button class="btn btn-secondary" onclick="obBack()">Atrás</button>` : '') +
         `<button class="btn btn-primary" onclick="obNext()">Siguiente</button>`;
@@ -3083,6 +3132,7 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
     $('obActions').innerHTML = actions;
 
     // Ajustes posteriores al dibujo
+    if (step === 'cloud') cloudMode('ob', cloudModes.ob);
     if (step === 'country') {
       $('obCountry').value = st.country;
       $('obCurrency').value = st.currency;
@@ -3218,8 +3268,432 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
   }
 
   /* =========================================================
+     COPIA EN LA NUBE (Firebase)
+     Para activarla, pegá entre las llaves los datos de tu proyecto de Firebase
+     (los da Firebase al registrar la app web). Si queda en null, la app funciona
+     igual pero sin copia en la nube.
+     ========================================================= */
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDDdK9abe1N63Rmnl55v9jvctlMUScPc8M",
+    authDomain: "agenda-manicura-inteligente.firebaseapp.com",
+    projectId: "agenda-manicura-inteligente",
+    storageBucket: "agenda-manicura-inteligente.firebasestorage.app",
+    messagingSenderId: "390293235222",
+    appId: "1:390293235222:web:54ac2b28cfae587c35b737"
+  };
+  const FIREBASE_VERSION = '10.12.2';
+  const SYNC_KEY = 'manicura_cloud_sync';
+  const CLOUD_ICON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4.25 4.25 0 0 1 0 8.5z"/><path d="M9.5 13.5l2 2 3.5-3.5"/></svg>';
+
+  const Cloud = {
+    enabled: !!FIREBASE_CONFIG || !!window.__CLOUD_MOCK,
+    api: null,
+    ready: false,
+    user: null,
+    status: 'off',
+    timer: null,
+    restoring: false,
+    initPromise: null
+  };
+  const cloudModes = { ob: 'new', cfg: 'new' };
+
+  function getSyncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; } catch { return {}; } }
+  function setSyncMeta(m) { try { localStorage.setItem(SYNC_KEY, JSON.stringify(m)); } catch {} }
+  function strHash(s) {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0) + ':' + s.length;
+  }
+  function deviceId() {
+    const m = getSyncMeta();
+    if (!m.device) { m.device = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); setSyncMeta(m); }
+    return m.device;
+  }
+
+  async function firebaseAdapter() {
+    const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
+    const [appM, authM, fsM] = await Promise.all([
+      import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+    ]);
+    const app = appM.initializeApp(FIREBASE_CONFIG);
+    const auth = authM.getAuth(app);
+    auth.languageCode = 'es';
+    const db = fsM.getFirestore(app);
+    const mainRef = uid => fsM.doc(db, 'agendas', uid);
+    const monthRef = (uid, ym) => fsM.doc(db, 'agendas', uid, 'turnos', ym);
+    return {
+      onAuth: cb => authM.onAuthStateChanged(auth, cb),
+      signUp: (e, p) => authM.createUserWithEmailAndPassword(auth, e, p),
+      signIn: (e, p) => authM.signInWithEmailAndPassword(auth, e, p),
+      signOut: () => authM.signOut(auth),
+      reset: e => authM.sendPasswordResetEmail(auth, e),
+      async getMain(uid) {
+        const s = await fsM.getDoc(mainRef(uid));
+        return s.exists() ? s.data() : null;
+      },
+      async getMonths(uid) {
+        const qs = await fsM.getDocs(fsM.collection(db, 'agendas', uid, 'turnos'));
+        const out = {};
+        qs.forEach(d => { out[d.id] = d.data().data; });
+        return out;
+      },
+      async commit(uid, main, setMonths, delMonths) {
+        const b = fsM.writeBatch(db);
+        Object.entries(setMonths).forEach(([ym, data]) => b.set(monthRef(uid, ym), { data }));
+        delMonths.forEach(ym => b.delete(monthRef(uid, ym)));
+        b.set(mainRef(uid), { ...main, updatedAt: fsM.serverTimestamp() });
+        await b.commit();
+      }
+    };
+  }
+
+  function cloudInit() {
+    if (!Cloud.enabled) return Promise.resolve();
+    if (Cloud.initPromise) return Cloud.initPromise;
+    Cloud.initPromise = (async () => {
+      try {
+        Cloud.api = window.__CLOUD_MOCK || await firebaseAdapter();
+      } catch (e) {
+        Cloud.api = null;
+        Cloud.initPromise = null; // se reintenta al volver internet
+        setCloudStatus(getSyncMeta().uid ? 'pending' : 'off');
+        return;
+      }
+      await new Promise(resolve => {
+        let first = true;
+        Cloud.api.onAuth(u => {
+          Cloud.user = u || null;
+          if (first) { first = false; resolve(); } else updateCloudUI();
+        });
+      });
+      Cloud.ready = true;
+      if (Cloud.user) await cloudSyncOnOpen();
+      updateCloudUI();
+    })();
+    return Cloud.initPromise;
+  }
+
+  function splitPayload() {
+    const { appointments, holidays, ...rest } = state;
+    const months = {};
+    appointments.forEach(a => {
+      const ym = String(a.date || '0000-00').slice(0, 7);
+      (months[ym] = months[ym] || []).push(a);
+    });
+    const monthStr = {};
+    Object.keys(months).forEach(ym => { monthStr[ym] = JSON.stringify(months[ym]); });
+    return { mainStr: JSON.stringify(rest), monthStr };
+  }
+
+  async function cloudPush(force = false) {
+    if (!Cloud.ready || !Cloud.user || !Cloud.api) return false;
+    if (!navigator.onLine) { setCloudStatus('pending'); return false; }
+    const uid = Cloud.user.uid;
+    const meta = getSyncMeta();
+    if (meta.uid !== uid) { meta.uid = uid; meta.months = {}; }
+    const prev = meta.months || {};
+    const { mainStr, monthStr } = splitPayload();
+    const setMonths = {};
+    Object.entries(monthStr).forEach(([ym, s]) => { if (force || prev[ym] !== strHash(s)) setMonths[ym] = s; });
+    const delMonths = Object.keys(prev).filter(ym => !(ym in monthStr));
+    const now = Date.now();
+    setCloudStatus('saving');
+    try {
+      await Cloud.api.commit(uid, { data: mainStr, months: Object.keys(monthStr), updatedAtMs: now, device: deviceId(), appVersion: 1 }, setMonths, delMonths);
+      const months = {};
+      Object.entries(monthStr).forEach(([ym, s]) => { months[ym] = strHash(s); });
+      const m2 = getSyncMeta();
+      Object.assign(m2, { uid, months, remoteMs: now, lastSaved: now, dirty: (m2.localMs || 0) > now });
+      setSyncMeta(m2);
+      setCloudStatus(m2.dirty ? 'pending' : 'saved');
+      return true;
+    } catch (e) {
+      const m2 = getSyncMeta();
+      m2.dirty = true;
+      setSyncMeta(m2);
+      setCloudStatus(navigator.onLine ? 'error' : 'pending');
+      return false;
+    }
+  }
+
+  function scheduleCloudSave() {
+    if (!Cloud.enabled || Cloud.restoring) return;
+    const meta = getSyncMeta();
+    meta.dirty = true;
+    meta.localMs = Date.now();
+    setSyncMeta(meta);
+    if (!Cloud.user) return;
+    setCloudStatus('pending');
+    clearTimeout(Cloud.timer);
+    Cloud.timer = setTimeout(() => cloudPush(), 2500);
+  }
+
+  async function cloudFetch(uid) {
+    const main = await Cloud.api.getMain(uid);
+    if (!main) return null;
+    const monthsRaw = await Cloud.api.getMonths(uid);
+    let appts = [];
+    const months = {};
+    Object.entries(monthsRaw).forEach(([ym, s]) => {
+      try { appts = appts.concat(JSON.parse(s)); months[ym] = strHash(s); } catch {}
+    });
+    let base = {};
+    try { base = JSON.parse(main.data); } catch {}
+    return { state: normalizeState({ ...base, appointments: appts }), remoteMs: main.updatedAtMs || 0, months };
+  }
+
+  function applyCloudState(remote) {
+    Cloud.restoring = true;
+    state = remote.state;
+    saveState();
+    const meta = getSyncMeta();
+    Object.assign(meta, { uid: Cloud.user.uid, months: remote.months, remoteMs: remote.remoteMs, lastSaved: remote.remoteMs, dirty: false, localMs: 0 });
+    setSyncMeta(meta);
+    Cloud.restoring = false;
+  }
+
+  async function cloudSyncOnOpen() {
+    if (!navigator.onLine) { setCloudStatus(getSyncMeta().dirty ? 'pending' : 'saved'); return; }
+    const uid = Cloud.user.uid;
+    const meta = getSyncMeta();
+    try {
+      const main = await Cloud.api.getMain(uid);
+      if (!main) { await cloudPush(true); return; }
+      const remoteMs = main.updatedAtMs || 0;
+      if (meta.uid === uid && remoteMs <= (meta.remoteMs || 0)) {
+        if (meta.dirty) await cloudPush(); else setCloudStatus('saved');
+        return;
+      }
+      // Hay cambios hechos desde otro equipo
+      if (meta.uid === uid && meta.dirty && (meta.localMs || 0) > remoteMs) { await cloudPush(); return; }
+      const remote = await cloudFetch(uid);
+      if (remote) {
+        applyCloudState(remote);
+        setCloudStatus('saved');
+        if ($('obOverlay').classList.contains('show') || !S().onboarded) return;
+        refreshAll();
+      }
+    } catch (e) {
+      setCloudStatus('error');
+    }
+  }
+
+  function setCloudStatus(s) {
+    Cloud.status = s;
+    updateCloudUI();
+  }
+
+  function updateCloudUI() {
+    const ind = $('cloudInd');
+    if (!ind) return;
+    if (!Cloud.enabled) { ind.style.display = 'none'; return; }
+    ind.style.display = 'inline-flex';
+    const map = {
+      saved: ['ok', 'Tu agenda está guardada en la nube'],
+      saving: ['busy', 'Guardando en la nube…'],
+      pending: ['wait', 'Hay cambios que se van a subir a la nube cuando tengas internet'],
+      error: ['err', 'No se pudo guardar en la nube. Tocá para ver.'],
+      off: ['off', 'Tu agenda todavía no está protegida en la nube']
+    };
+    const st = Cloud.user ? (map[Cloud.status] || map.saved) : map.off;
+    ind.dataset.state = st[0];
+    ind.title = st[1];
+    ind.setAttribute('aria-label', st[1]);
+    if ($('tab-settings').classList.contains('active')) renderCloudBlock();
+    if ($('tab-agenda').classList.contains('active')) renderBanners();
+  }
+
+  function cloudFormHtml(ctx) {
+    return `
+      <div class="cloud-tabs">
+        <button type="button" class="cloud-tab" data-mode="new" onclick="cloudMode('${ctx}','new')">Soy nueva</button>
+        <button type="button" class="cloud-tab" data-mode="login" onclick="cloudMode('${ctx}','login')">Ya tengo cuenta</button>
+      </div>
+      <div id="${ctx}CloudMsg" class="alert alert-error"></div>
+      <div class="form-group"><label for="${ctx}CloudEmail">Tu mail</label>
+        <input type="email" id="${ctx}CloudEmail" autocomplete="email" inputmode="email" placeholder="tumail@ejemplo.com" /></div>
+      <div class="form-group"><label for="${ctx}CloudPass">Contraseña <span class="hint" style="display:inline;">(mínimo 6 caracteres)</span></label>
+        <input type="password" id="${ctx}CloudPass" autocomplete="new-password" /></div>
+      <div class="form-group" id="${ctx}CloudPass2Wrap"><label for="${ctx}CloudPass2">Repetí la contraseña</label>
+        <input type="password" id="${ctx}CloudPass2" autocomplete="new-password" /></div>
+      <button type="button" class="btn btn-primary" id="${ctx}CloudBtn" onclick="cloudSubmit('${ctx}')">Crear mi cuenta</button>
+      <div class="center"><button type="button" class="btn-link" id="${ctx}CloudForgot" style="display:none;" onclick="cloudForgot('${ctx}')">Olvidé mi contraseña</button></div>`;
+  }
+
+  function cloudMode(ctx, mode) {
+    cloudModes[ctx] = mode;
+    const wrap = $(`${ctx}CloudWrap`);
+    if (!wrap) return;
+    wrap.querySelectorAll('.cloud-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    $(`${ctx}CloudPass2Wrap`).style.display = mode === 'new' ? 'block' : 'none';
+    $(`${ctx}CloudForgot`).style.display = mode === 'login' ? 'inline-block' : 'none';
+    $(`${ctx}CloudPass`).setAttribute('autocomplete', mode === 'new' ? 'new-password' : 'current-password');
+    $(`${ctx}CloudBtn`).textContent = mode === 'new' ? 'Crear mi cuenta' : 'Entrar y recuperar mi agenda';
+    $(`${ctx}CloudMsg`).classList.remove('show');
+  }
+
+  function cloudErrorText(e) {
+    const c = (e && e.code) || '';
+    if (c.includes('email-already-in-use')) return 'Ese mail ya tiene una cuenta. Tocá «Ya tengo cuenta» para entrar.';
+    if (c.includes('invalid-email')) return 'Revisá el mail: parece que está mal escrito.';
+    if (c.includes('weak-password')) return 'La contraseña es muy corta: usá al menos 6 caracteres.';
+    if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found') || c.includes('invalid-login'))
+      return 'El mail o la contraseña no coinciden. Si no te acordás la contraseña, tocá «Olvidé mi contraseña».';
+    if (c.includes('too-many-requests')) return 'Hubo muchos intentos seguidos. Esperá unos minutos y probá de nuevo.';
+    if (c.includes('network')) return 'No hay conexión a internet. Revisá tu conexión e intentá de nuevo.';
+    return 'No se pudo completar. Revisá tu conexión e intentá de nuevo.';
+  }
+
+  async function cloudSubmit(ctx) {
+    const msg = $(`${ctx}CloudMsg`);
+    const btn = $(`${ctx}CloudBtn`);
+    const label = btn.textContent;
+    msg.className = 'alert alert-error';
+    const fail = t => { msg.textContent = t; msg.classList.add('show'); btn.disabled = false; btn.textContent = label; };
+    const email = $(`${ctx}CloudEmail`).value.trim();
+    const pass = $(`${ctx}CloudPass`).value;
+    const mode = cloudModes[ctx];
+    if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Revisá el mail: parece que está incompleto.');
+    if (pass.length < 6) return fail('La contraseña tiene que tener al menos 6 caracteres.');
+    if (mode === 'new' && pass !== $(`${ctx}CloudPass2`).value) return fail('Las dos contraseñas no coinciden.');
+    btn.disabled = true;
+    btn.textContent = 'Un momento…';
+    await cloudInit();
+    if (!Cloud.ready) return fail('Para esto necesitás conexión a internet. Revisá tu conexión e intentá de nuevo.');
+    try {
+      if (mode === 'new') {
+        const cred = await Cloud.api.signUp(email, pass);
+        Cloud.user = cred.user;
+        await cloudPush(true);
+        cloudDone(ctx, 'created');
+      } else {
+        const cred = await Cloud.api.signIn(email, pass);
+        Cloud.user = cred.user;
+        const remote = await cloudFetch(Cloud.user.uid);
+        if (remote) {
+          const keepLocal = ctx === 'cfg' && state.appointments.length > 0 &&
+            !confirm('Encontramos tu agenda guardada en la nube. ¿La traemos a este equipo? (Reemplaza lo que tenés ahora acá).');
+          if (keepLocal) { await cloudPush(true); cloudDone(ctx, 'created'); }
+          else { applyCloudState(remote); setCloudStatus('saved'); cloudDone(ctx, 'restored'); }
+        } else {
+          await cloudPush(true);
+          cloudDone(ctx, 'created');
+        }
+      }
+    } catch (e) {
+      fail(cloudErrorText(e));
+    }
+  }
+
+  function cloudDone(ctx, kind) {
+    updateCloudUI();
+    if (ctx === 'ob') {
+      if (kind === 'restored' && S().onboarded) {
+        $('obOverlay').classList.remove('show');
+        ob = null;
+        refreshAll();
+        showToast('¡Listo! Recuperamos tu agenda completa.');
+        return;
+      }
+      if (kind === 'restored') { startOnboarding(); return; }
+      obStep++;
+      renderOb();
+      showToast('Cuenta creada: tu agenda ya se guarda en la nube.');
+    } else {
+      if (kind === 'restored') { refreshAll(); showToast('¡Listo! Recuperamos tu agenda completa.'); }
+      else { renderCloudBlock(true); showToast('Listo: tu agenda ya se guarda en la nube.'); }
+    }
+  }
+
+  async function cloudForgot(ctx) {
+    const msg = $(`${ctx}CloudMsg`);
+    const email = $(`${ctx}CloudEmail`).value.trim();
+    msg.className = 'alert alert-error';
+    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Escribí tu mail arriba y después tocá «Olvidé mi contraseña».'; msg.classList.add('show'); return; }
+    await cloudInit();
+    if (!Cloud.ready) { msg.textContent = 'Para esto necesitás conexión a internet.'; msg.classList.add('show'); return; }
+    try {
+      await Cloud.api.reset(email);
+      msg.className = 'alert alert-ok show';
+      msg.textContent = 'Te mandamos un mail para crear una contraseña nueva. Revisá también la carpeta de spam o correo no deseado.';
+    } catch (e) {
+      msg.textContent = cloudErrorText(e);
+      msg.classList.add('show');
+    }
+  }
+
+  function renderCloudBlock(force) {
+    const box = $('cloudBlock');
+    if (!box) return;
+    if (!Cloud.enabled) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const mode = Cloud.user ? 'in' : 'out';
+    if (mode === 'out' && box.dataset.mode === 'out' && !force) return; // no borrar lo que está escribiendo
+    box.dataset.mode = mode;
+    if (Cloud.user) {
+      const meta = getSyncMeta();
+      const last = meta.lastSaved
+        ? new Date(meta.lastSaved).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+        : 'todavía no';
+      const stTxt = { saved: 'Todo guardado', saving: 'Guardando…', pending: 'Cambios pendientes: se suben al tener internet', error: 'No se pudo guardar. Tocá «Guardar ahora».' }[Cloud.status] || 'Todo guardado';
+      box.innerHTML = `<h3>Copia en la nube</h3>
+        <div class="cloud-card on"><span class="cloud-ic">${CLOUD_ICON}</span><div><strong>Tu agenda está protegida</strong>
+        <p>${escapeHtml(stTxt)} · Último guardado: ${escapeHtml(last)}<br>Cuenta: ${escapeHtml(Cloud.user.email || '')}</p></div></div>
+        <p class="hint" style="margin-top:8px;">Cada cambio se guarda solo. Si perdés, te roban o cambiás el celular, instalá la app, tocá «Ya tengo cuenta» y recuperás todo.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cloudSaveNow()">Guardar ahora</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="cloudLogout()">Cerrar sesión</button>
+        </div>`;
+    } else {
+      box.innerHTML = `<h3>Copia en la nube</h3>
+        <div class="cloud-card"><span class="cloud-ic">${CLOUD_ICON}</span><div><strong>Protegé tu agenda</strong>
+        <p>Si te roban o se rompe el celular, recuperás todos tus turnos y clientas entrando con tu mail y contraseña.</p></div></div>
+        <div id="cfgCloudWrap" style="margin-top:14px;">${cloudFormHtml('cfg')}</div>
+        <p class="hint">Tus datos se guardan de forma segura en la nube de Google (Firebase). Cada cuenta solo puede ver su propia agenda.</p>`;
+      cloudMode('cfg', cloudModes.cfg);
+    }
+  }
+
+  async function cloudSaveNow() {
+    const ok = await cloudPush(true);
+    showToast(ok ? 'Guardado en la nube.' : 'No se pudo guardar ahora. Revisá tu conexión.');
+    renderCloudBlock(true);
+  }
+
+  async function cloudLogout() {
+    if (!confirm('¿Cerrar sesión? Tu agenda sigue en este equipo, pero los cambios nuevos no se van a guardar en la nube hasta que vuelvas a entrar.')) return;
+    try { await Cloud.api.signOut(); } catch {}
+    Cloud.user = null;
+    const meta = getSyncMeta();
+    meta.uid = null;
+    meta.months = {};
+    setSyncMeta(meta);
+    setCloudStatus('off');
+    renderCloudBlock(true);
+  }
+
+  function goCloud() {
+    switchTab('settings');
+    setTimeout(() => { const b = $('cloudBlock'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80);
+  }
+
+  function obSkipCloud() {
+    obStep++;
+    renderOb();
+  }
+
+  window.addEventListener('online', () => {
+    if (!Cloud.enabled) return;
+    if (!Cloud.ready) { cloudInit(); return; }
+    if (Cloud.user && getSyncMeta().dirty) cloudPush();
+  });
+  window.addEventListener('offline', () => { if (Cloud.user) setCloudStatus(getSyncMeta().dirty ? 'pending' : Cloud.status); });
+
+  /* =========================================================
      INICIO
      ========================================================= */
+  function refreshAll() { init(); }
+
   function init() {
     applySettingsToUI();
     const today = getTodayStr();
@@ -3242,6 +3716,8 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
       if (!isStandalone() && !skipped) showInstall(false);
       else startOnboarding();
     }
+    updateCloudUI();
+    cloudInit();
   }
 
   if ('serviceWorker' in navigator) {
