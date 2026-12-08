@@ -1,7 +1,7 @@
 // Service worker de Mi Agenda de Manicura
 // Primero intenta internet (para que tomen siempre la última versión)
 // y si no hay conexión, abre la copia guardada.
-const CACHE = 'agenda-manicura-v5';
+const CACHE = 'agenda-manicura-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './hero.jpg'];
 
 self.addEventListener('install', (e) => {

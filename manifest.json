@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Mi Agenda de Manicura",
+  "name": "Mi Agenda de Manicura Inteligente",
   "short_name": "Mi Agenda",
-  "description": "Agenda de turnos para manicuras: sin superposiciones, clientas, retoques y asistente con IA.",
+  "description": "Organización, clientas y turnos bajo control. Agenda para manicuras con asistente con IA.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

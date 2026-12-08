@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Mi Agenda de Manicura</title>
+  <title>Mi Agenda de Manicura Inteligente</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#2a0a17" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -778,7 +778,7 @@
       <div class="brand-logo"><img src="icon-192.png" alt="" /></div>
       <div>
         <p class="greet" id="greetLine">Bienvenida</p>
-        <h1 id="studioTitle">Mi Agenda de Manicura</h1>
+        <h1 id="studioTitle">Mi Agenda de Manicura Inteligente</h1>
       </div>
     </div>
     <div class="header-actions">
@@ -2797,7 +2797,7 @@ Dame 2 respuestas: una firme y otra más flexible. Las dos tienen que ser amable
 
   function applySettingsToUI() {
     $('greetLine').textContent = greeting();
-    $('studioTitle').textContent = S().studioName || 'Mi Agenda de Manicura';
+    $('studioTitle').textContent = S().studioName || 'Mi Agenda de Manicura Inteligente';
     document.querySelectorAll('.cur-code').forEach(el => { el.textContent = S().currency; });
     const dial = S().dial ? '+' + S().dial : '';
     $('phoneHint').textContent = S().country === 'AR'
